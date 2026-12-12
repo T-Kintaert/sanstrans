@@ -16,7 +16,7 @@ Persistent()
 ; ============================================================================
 
 APP := "SansTrans"
-AppVersion := "1.10.5"
+AppVersion := "1.11.1"
 DataDir := A_AppData "\" APP
 SchemeDir := DataDir "\schemes"
 ExtraDir := DataDir "\extras"      ; Zusatzkuerzel (gelten zusaetzlich zum Schema)
@@ -2344,6 +2344,9 @@ LoadEn() {
     EN["Zusatzkürzel (gelten zusätzlich zum Schema)"] := "Extra shortcuts (apply in addition to the scheme)"
     EN["Zusatzkürzel bearbeiten..."] := "Edit extra shortcuts..."
     EN["Neue Zusatzkürzelliste..."] := "New list of extra shortcuts..."
+    EN["Zusatzkürzelliste löschen"] := "Delete list of extra shortcuts"
+    EN["Zusatzkürzelliste '{1}' wirklich löschen?"] := "Really delete the list of extra shortcuts '{1}'?"
+    EN["Konnte nicht löschen: "] := "Could not delete: "
     EN["Zusatzkürzel-Ordner öffnen"] := "Open extra shortcuts folder"
     EN["Zusatzkürzel"] := "Extra shortcuts"
     EN["Zeichenpalette"] := "Character palette"
@@ -2653,6 +2656,30 @@ NewExtra(*) {
     }
     ToggleExtra(name)
     ShowEditor(name)
+}
+
+; Zusatzkürzelliste löschen (ausschalten, Datei entfernen, Menü neu aufbauen)
+DeleteExtra(name, *) {
+    global ExtrasOn
+    if (MsgBox(TF("Zusatzkürzelliste '{1}' wirklich löschen?", name), APP, "YesNo Icon?") != "Yes") {
+        return
+    }
+    try {
+        FileDelete(ExtraPath(name))
+    } catch as e {
+        MsgBox(T("Konnte nicht löschen: ") e.Message, APP, "Icon!")
+        return
+    }
+    keep := []
+    for nm in ExtrasOn {
+        if (nm != name) {
+            keep.Push(nm)
+        }
+    }
+    ExtrasOn := keep
+    SaveExtras()
+    ShowErrors(ActivateScheme(CurrentScheme))
+    BuildTray()
 }
 
 EnsurePresets(overwrite) {
@@ -3004,6 +3031,14 @@ BuildTray() {
     }
     xsub.Add(T("Zusatzkürzel bearbeiten..."), ShowExtraEditorMenu)
     xsub.Add(T("Neue Zusatzkürzelliste..."), NewExtra)
+    if (xn > 0) {
+        dsub := Menu()
+        Loop Files ExtraDir "\*.txt" {
+            nm := RegExReplace(A_LoopFileName, "\.txt$")
+            dsub.Add(nm, DeleteExtra.Bind(nm))
+        }
+        xsub.Add(T("Zusatzkürzelliste löschen"), dsub)
+    }
     xsub.Add(T("Zusatzkürzel-Ordner öffnen"), (*) => Run('explorer.exe "' ExtraDir '"'))
     A_TrayMenu.Add(T("Zusatzkürzel (gelten zusätzlich zum Schema)"), xsub)
     A_TrayMenu.Add(T("Kürzel bearbeiten..."), (*) => ShowEditor())
@@ -3889,6 +3924,7 @@ EdPalToggle(ctrl, *) {
 }
 
 EdAddUpdate(*) {
+    global EdRows
     mods := Trim(CB.Text)
     key := Trim(EdKey.Value)
     out := EdOut.Value
@@ -5905,14 +5941,14 @@ InfoText(lang) {
     L := []
     if (lang = "en") {
         L.Push("Concept: Thomas Kintaert (Department of South Asian, Tibetan and Buddhist Studies, University of Vienna)")
-        L.Push("Created: October 2026")
+        L.Push("Created: October–November 2026")
         L.Push("")
         L.Push("FUNCTIONS")
         L.Push("- Shortcuts for diacritics, defined per scheme (IAST, ISO 15919 and your own schemes); plus extra shortcuts (e.g. ç or √) that apply in addition to the chosen scheme.")
         L.Push("- Character palette (Ctrl+Alt+Shift+P): small window with your extra characters to click, handy for rarely used characters without a shortcut of their own.")
         L.Push("- Export / Import: save schemes, lists of extra shortcuts and settings as one file (.json), move them to another device or pass them on to others.")
         L.Push("- Converter: IAST, ISO 15919, Harvard-Kyoto, ITRANS, Velthuis, SLP1, layered notation, Devanāgarī.")
-        L.Push("- Live mode: write Devanāgarī directly: type the IAST transliteration and Devanāgarī appears at once.")
+        L.Push("- Live mode: write Devanāgarī directly: type the IAST or ISO 15919 transliteration and Devanāgarī appears at once.")
         L.Push("- Clean up text: Unicode normalisation, apostrophes, spaces, hyphens.")
         L.Push("- Additionally (bonus, not Sanskrit): Tibetan. Wylie <-> Tibetan script in the styles Uchen, Ume and Khyuyig.")
         L.Push("")
@@ -5940,14 +5976,14 @@ InfoText(lang) {
         L.Push(DataDir)
     } else {
         L.Push("Konzeption: Thomas Kintaert (Institut für Südasien-, Tibet- und Buddhismuskunde [ISTB], Universität Wien)")
-        L.Push("Erstellungszeitraum: Oktober 2026")
+        L.Push("Erstellungszeitraum: Oktober–November 2026")
         L.Push("")
         L.Push("FUNKTIONEN")
         L.Push("- Kürzel für Diakritika, je Schema festgelegt (IAST, ISO 15919 und eigene Schemas); dazu Zusatzkürzel (z. B. ç oder √), die zusätzlich zum gewählten Schema gelten.")
         L.Push("- Zeichenpalette (Strg+Alt+Umschalt+P): kleines Fenster mit Ihren Zusatzzeichen zum Anklicken, praktisch für selten benutzte Zeichen ohne eigenes Kürzel.")
         L.Push("- Export / Import: Schemas, Zusatzkürzellisten und Einstellungen als eine Datei (.json) sichern, auf ein anderes Gerät übertragen oder an andere weitergeben.")
         L.Push("- Umwandlung: IAST, ISO 15919, Harvard-Kyoto, ITRANS, Velthuis, SLP1, Schichtschreibweise, Devanāgarī.")
-        L.Push("- Live-Modus: Devanāgarī direkt schreiben: IAST-Umschrift tippen, Devanāgarī erscheint sofort.")
+        L.Push("- Live-Modus: Devanāgarī direkt schreiben: IAST- oder ISO-15919-Umschrift tippen, Devanāgarī erscheint sofort.")
         L.Push("- Text bereinigen: Unicode-Normalisierung, Apostrophe, Leerzeichen, Bindestriche.")
         L.Push("- Zusätzlich (Bonus, kein Sanskrit): Tibetisch. Wylie <-> tibetische Schrift in den Stilen Uchen, Ume und Khyuyig.")
         L.Push("")
@@ -6034,7 +6070,7 @@ HelpText(lang) {
         L.Push("- Sprache / Language: language of menus and windows (Deutsch, English).")
         L.Push("- Pause / Resume (also Ctrl+Alt+F12): switches the shortcuts off; your normal keyboard then works unchanged.")
         L.Push("- Choose scheme: IAST, ISO 15919 or schemes of your own ('New scheme' copies the current one, which you can then change freely). 'Reload scheme' is only needed if you changed the scheme file in a text editor.")
-        L.Push("- Extra shortcuts: your own additional shortcuts (e.g. √, ç), organised in lists of extra shortcuts. Tick the lists you want; they apply together with the chosen scheme (IAST, ISO 15919 or your own). 'Edit extra shortcuts...' and 'New list of extra shortcuts...' are in the same submenu.")
+        L.Push("- Extra shortcuts: your own additional shortcuts (e.g. √, ç), organised in lists of extra shortcuts. Tick the lists you want; they apply together with the chosen scheme (IAST, ISO 15919 or your own). 'Edit extra shortcuts...', 'New list of extra shortcuts...' and 'Delete list of extra shortcuts' are in the same submenu.")
         L.Push("- Character palette: Ctrl+Alt+Shift+P or the menu item 'Character palette' opens a small window with the characters of your switched-on lists of extra shortcuts. One click inserts the character where the cursor is. When editing extra shortcuts you decide per character whether it appears in the palette (default: yes). Without the tick a shortcut is required. If a character is to appear only in the palette, leave the key field empty. “keep open” leaves the window open so that you can enter several characters.")
         L.Push("- Export / Import: in the submenu “Export / Import” choose “Export...” and tick what goes into the file: schemes, lists of extra shortcuts and settings (arranged by topic, e.g. language, fonts, the app's shortcuts). At first only Own_scheme and Own_shortcuts are ticked. Tick fonts only if they are also installed on the device where the file will be used. The file can be read in with “Import...” on another device where SansTrans is also running, or by other people; there too you tick what is taken over. If a name already exists, SansTrans asks: overwrite, new name or skip. SansTrans restarts automatically after the import. Only import files from a trusted source.")
         L.Push("- Start with Windows: start automatically with Windows.")
@@ -6047,7 +6083,7 @@ HelpText(lang) {
         L.Push("- 'Converter options': full stop = daṇḍa; join a word-final consonant with the beginning of the next word (before a consonant or a vowel the virāma and the space disappear: tat sukham asti. > तत्सुखमस्ति।).")
         L.Push("")
         L.Push("LIVE MODE")
-        L.Push("Ctrl+Alt+Shift+L or the menu item 'Live mode' in the right-click menu: Devanāgarī is written directly. You type the IAST transliteration on the keyboard (with your shortcuts), and Devanāgarī appears at once in the program. Press the same keys to switch it off. A full stop gives a daṇḍa (two give a double daṇḍa), ' or ’ gives the avagraha ऽ. While a word is being typed a virāma may show up briefly and disappears with the next letter. Mouse clicks, arrow keys, Enter and Tab start a new word. It may not work equally well in every program; if in doubt, select the text and use Ctrl+Alt+Shift+D. Live mode works with IAST (or ISO 15919 if chosen) and is always off at start-up.")
+        L.Push("Ctrl+Alt+Shift+L or the menu item 'Live mode' in the right-click menu: Devanāgarī is written directly. You type the IAST or ISO 15919 transliteration on the keyboard (with your shortcuts), and Devanāgarī appears at once in the program. Press the same keys to switch it off. A full stop gives a daṇḍa (two give a double daṇḍa), ' or ’ gives the avagraha ऽ. While a word is being typed a virāma may show up briefly and disappears with the next letter. Mouse clicks, arrow keys, Enter and Tab start a new word. It may not work equally well in every program; if in doubt, select the text and use Ctrl+Alt+Shift+D. Live mode works with IAST (or ISO 15919 if chosen) and is always off at start-up.")
         L.Push("")
         L.Push("CLEAN UP TEXT")
         L.Push("Select text, then Ctrl+Alt+Shift+B (or 'Clean up text (window)'): unifies the Unicode representation (e.g. ā is stored as one single character instead of “a” plus a separate macron), unifies apostrophes to ’, turns '..' into '.', removes surplus spaces and invisible characters, joins words split by a hyphen at the end of a line; optionally removes all hyphens between letters. Each step can be switched on or off in the window.")
@@ -6069,7 +6105,7 @@ HelpText(lang) {
         L.Push("- Sprache / Language: Sprache der Menüs und Fenster (Deutsch, English).")
         L.Push("- Pausieren / Fortsetzen (auch Strg+Alt+F12): schaltet die Kürzel ab; die normale Tastatur funktioniert dann unverändert.")
         L.Push("- Schema wählen: IAST, ISO 15919 oder eigene Schemas ('Neues Schema' kopiert das aktuelle, das Sie dann frei ändern können). 'Schema neu laden' brauchen Sie nur, wenn Sie die Schema-Datei in einem Texteditor geändert haben.")
-        L.Push("- Zusatzkürzel: eigene zusätzliche Kürzel (z. B. √, ç), geordnet in Zusatzkürzellisten. Sie haken die gewünschten Listen an; sie gelten gemeinsam mit dem gewählten Schema (IAST, ISO 15919 oder eigenes). 'Zusatzkürzel bearbeiten...' und 'Neue Zusatzkürzelliste...' stehen im selben Untermenü.")
+        L.Push("- Zusatzkürzel: eigene zusätzliche Kürzel (z. B. √, ç), geordnet in Zusatzkürzellisten. Sie haken die gewünschten Listen an; sie gelten gemeinsam mit dem gewählten Schema (IAST, ISO 15919 oder eigenes). 'Zusatzkürzel bearbeiten...', 'Neue Zusatzkürzelliste...' und 'Zusatzkürzelliste löschen' stehen im selben Untermenü.")
         L.Push("- Zeichenpalette: Strg+Alt+Umschalt+P oder die Wahl des Menüpunkts 'Zeichenpalette' öffnet ein kleines Fenster mit den Zeichen Ihrer eingeschalteten Zusatzkürzellisten. Ein Klick fügt das Zeichen dort ein, wo der Cursor steht. Beim Bearbeiten der Zusatzkürzel legen Sie pro Zeichen fest, ob es in der Zeichenpalette erscheint (Standard: ja). Ohne Haken ist ein Kürzel nötig. Soll ein Zeichen nur in der Palette erscheinen, bleibt das Tastenfeld leer. Mit „offen lassen“ bleibt das Fenster für die Eingabe mehrerer Zeichen geöffnet.")
         L.Push("- Export / Import: Im Untermenü „Export / Import“ wählen Sie „Exportieren...“ und haken an, was in die Datei soll: Schemas, Zusatzkürzellisten und Einstellungen (nach Themen geordnet, z. B. Sprache, Schriften, Tastenkürzel der App). Angehakt sind zunächst nur Own_scheme und Own_shortcuts. Schriften nur anhaken, wenn sie auch auf dem Gerät installiert sind, auf dem die Datei verwendet wird. Die Datei lässt sich auf einem anderen Gerät, auf dem SansTrans ebenfalls läuft, oder von anderen Personen mit „Importieren...“ einlesen; auch dort haken Sie an, was übernommen wird. Gibt es einen Namen bereits, fragt SansTrans: überschreiben, neuer Name oder überspringen. Nach dem Import startet SansTrans automatisch neu. Importieren Sie nur Dateien aus vertrauenswürdiger Quelle.")
         L.Push("- Mit Windows starten: Autostart ein oder aus.")
@@ -6082,7 +6118,7 @@ HelpText(lang) {
         L.Push("- 'Umwandlung: Optionen': Punkt = Daṇḍa; auslautende Konsonanten mit dem nächsten Anlaut verbinden (vor Konsonant oder Vokal des nächsten Wortes entfallen Virāma und Leerzeichen: tat sukham asti. > तत्सुखमस्ति।).")
         L.Push("")
         L.Push("LIVE-MODUS")
-        L.Push("Strg+Alt+Umschalt+L oder Menüpunkt 'Live-Modus' im Rechtsklickmenü: Devanāgarī wird direkt geschrieben. Sie tippen die IAST-Umschrift auf der Tastatur (mit Ihren Kürzeln), und im Programm erscheint sofort Devanāgarī. Mit denselben Tasten schalten Sie den Modus wieder aus. Ein Punkt ergibt einen Daṇḍa (zwei Punkte einen Doppel-Daṇḍa), ' oder ’ den Avagraha ऽ. Beim Tippen eines Wortes kann kurz ein Virāma erscheinen, der mit dem nächsten Buchstaben wieder verschwindet. Nach Mausklick, Pfeiltasten, Enter oder Tab beginnt ein neues Wort. Nicht in jedem Programm funktioniert das gleich gut; im Zweifel Text markieren und Strg+Alt+Umschalt+D benutzen. Der Live-Modus arbeitet mit IAST (oder ISO 15919, falls gewählt) und ist beim Start immer aus.")
+        L.Push("Strg+Alt+Umschalt+L oder Menüpunkt 'Live-Modus' im Rechtsklickmenü: Devanāgarī wird direkt geschrieben. Sie tippen die IAST- oder ISO-15919-Umschrift auf der Tastatur (mit Ihren Kürzeln), und im Programm erscheint sofort Devanāgarī. Mit denselben Tasten schalten Sie den Modus wieder aus. Ein Punkt ergibt einen Daṇḍa (zwei Punkte einen Doppel-Daṇḍa), ' oder ’ den Avagraha ऽ. Beim Tippen eines Wortes kann kurz ein Virāma erscheinen, der mit dem nächsten Buchstaben wieder verschwindet. Nach Mausklick, Pfeiltasten, Enter oder Tab beginnt ein neues Wort. Nicht in jedem Programm funktioniert das gleich gut; im Zweifel Text markieren und Strg+Alt+Umschalt+D benutzen. Der Live-Modus arbeitet mit IAST (oder ISO 15919, falls gewählt) und ist beim Start immer aus.")
         L.Push("")
         L.Push("TEXT BEREINIGEN")
         L.Push("Text markieren, dann Strg+Alt+Umschalt+B (oder 'Text bereinigen (Fenster)'): vereinheitlicht die Unicode-Darstellung (z. B. wird ā als ein einziges Zeichen gespeichert statt als a plus separatem Längenstrich), vereinheitlicht Apostrophe zu ’, macht aus '..' einen Punkt, entfernt überflüssige Leerzeichen und unsichtbare Zeichen, fügt am Zeilenende getrennte Wörter zusammen; auf Wunsch entfernt es auch alle Bindestriche zwischen Buchstaben. Jeder Schritt lässt sich im Fenster ein- oder ausschalten.")
