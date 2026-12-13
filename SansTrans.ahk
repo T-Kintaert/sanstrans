@@ -16,7 +16,7 @@ Persistent()
 ; ============================================================================
 
 APP := "SansTrans"
-AppVersion := "1.11.1"
+AppVersion := "1.13.0"
 DataDir := A_AppData "\" APP
 SchemeDir := DataDir "\schemes"
 ExtraDir := DataDir "\extras"      ; Zusatzkuerzel (gelten zusaetzlich zum Schema)
@@ -184,6 +184,10 @@ LAlt+p	ḹ
 LAlt+Shift+p	Ḹ
 LAlt+m	ṃ
 LAlt+Shift+m	Ṃ
+LAlt+k	l\u0303
+LAlt+Shift+k	L\u0303
+LAlt+SC027	ḻ
+LAlt+Shift+SC027	Ḻ
 )"
 
 PresetIASTx := "
@@ -282,6 +286,10 @@ LAlt+m	ṁ
 LAlt+Shift+m	Ṁ
 LAlt+c	m\u0310
 LAlt+Shift+c	M\u0310
+LAlt+k	l\u0303
+LAlt+Shift+k	L\u0303
+LAlt+SC027	ḻ
+LAlt+Shift+SC027	Ḻ
 LAlt+e	ē
 LAlt+Shift+e	Ē
 LAlt+o	ō
@@ -431,6 +439,20 @@ ḷ|V|ऌ|ॢ
 l̥|V|ऌ|ॢ
 ṁ|M|ं|
 m̐|M|ँ|
+l̃|T|ल|
+L̃|T|ल|
+ỹ|T|य|
+ỹ|T|य|
+Ỹ|T|य|
+Ỹ|T|य|
+ṽ|T|व|
+ṽ|T|व|
+Ṽ|T|व|
+Ṽ|T|व|
+ḻ|C|ळ|
+ḻ|C|ळ|
+Ḻ|C|ळ|
+Ḻ|C|ळ|
 ṃ|M|ं|
 ñ|C|ञ|
 ṅ|C|ङ|
@@ -601,6 +623,20 @@ ḷ|C|ळ|
 l̥|V|ऌ|ॢ
 ṁ|M|ं|
 m̐|M|ँ|
+l̃|T|ल|
+L̃|T|ल|
+ỹ|T|य|
+ỹ|T|य|
+Ỹ|T|य|
+Ỹ|T|य|
+ṽ|T|व|
+ṽ|T|व|
+Ṽ|T|व|
+Ṽ|T|व|
+ḻ|C|ळ|
+ḻ|C|ळ|
+Ḻ|C|ळ|
+Ḻ|C|ळ|
 ṃ|M|ं|
 ñ|C|ञ|
 ṅ|C|ङ|
@@ -2527,10 +2563,10 @@ AlphaRank(out) {
             , ["ḷ", "l\u0323", "l\u0325", "l" Chr(0x323), "l" Chr(0x325)]
             , ["ḹ", "ḷ\u0304", "l\u0323\u0304", "l\u0325\u0304", "l" Chr(0x325) Chr(0x304), "l" Chr(0x323) Chr(0x304)]
             , ["e"], ["ē", "e\u0304", "e" Chr(0x304)], ["o"], ["ō", "o\u0304", "o" Chr(0x304)]
-            , ["ṃ", "m\u0323", "m" Chr(0x323)], ["ṁ", "m\u0307", "m" Chr(0x307)], ["m\u0310", "m" Chr(0x310)], ["ḥ", "h\u0323", "h" Chr(0x323)]
+            , ["ṃ", "m\u0323", "m" Chr(0x323)], ["ṁ", "m\u0307", "m" Chr(0x307)], ["m\u0310", "m" Chr(0x310)], ["l\u0303", "l" Chr(0x303)], ["ḥ", "h\u0323", "h" Chr(0x323)]
             , ["k"], ["kh"], ["g"], ["gh"], ["ṅ", "n\u0307", "n" Chr(0x307)], ["c"], ["ch"], ["j"], ["jh"], ["ñ", "n\u0303", "n" Chr(0x303)]
             , ["ṭ", "t\u0323", "t" Chr(0x323)], ["ṭh"], ["ḍ", "d\u0323", "d" Chr(0x323)], ["ḍh"], ["ṇ", "n\u0323", "n" Chr(0x323)]
-            , ["t"], ["th"], ["d"], ["dh"], ["n"], ["p"], ["ph"], ["b"], ["bh"], ["m"], ["y"], ["r"], ["l"], ["v"]
+            , ["t"], ["th"], ["d"], ["dh"], ["n"], ["p"], ["ph"], ["b"], ["bh"], ["m"], ["y"], ["r"], ["l"], ["ḻ", "l\u0331", "l" Chr(0x331)], ["v"]
             , ["ś", "s\u0301", "s" Chr(0x301)], ["ṣ", "s\u0323", "s" Chr(0x323)], ["s"], ["h"]]
         for gi, g in groups {
             for v in g {
@@ -4806,6 +4842,7 @@ ConvertToDeva(text, profName, forceDot := false) {
     prof := DevaMaps[profName]
     out := ""
     pending := false          ; letzter Konsonant wartet auf Vokal/Virama
+    nasal := false            ; nach l̃ / ỹ / ṽ (Virama und Candrabindu schon ausgegeben)
     i := 1
     n := StrLen(text)
     while (i <= n) {
@@ -4813,17 +4850,18 @@ ConvertToDeva(text, profName, forceDot := false) {
         if (!IsObject(mt)) {
             c := SubStr(text, i, 1)
             ; Konsonant + Leerzeichen + Wort: Wortgrenze verbinden (kein Virama, kein Leerzeichen)
-            if (pending && JoinWords && (c = " " || c = "`t")) {
+            if ((pending || nasal) && JoinWords && (c = " " || c = "`t")) {
                 j := i
                 while (j <= n && (SubStr(text, j, 1) = " " || SubStr(text, j, 1) = "`t")) {
                     j += 1
                 }
                 m2 := MatchToken(text, j, prof)
-                if (IsObject(m2) && (m2.ent.kind = "C" || m2.ent.kind = "V")) {
+                if (IsObject(m2) && (m2.ent.kind = "C" || (pending && m2.ent.kind = "V"))) {
                     i := j
                     continue
                 }
             }
+            nasal := false
             if (pending) {
                 out .= VIRAMA
                 pending := false
@@ -4870,6 +4908,7 @@ ConvertToDeva(text, profName, forceDot := false) {
             }
             out .= ent.a
             pending := true
+            nasal := false
         } else if (ent.kind = "V") {
             if (pending) {
                 out .= ent.b
@@ -4877,8 +4916,19 @@ ConvertToDeva(text, profName, forceDot := false) {
             } else {
                 out .= ent.a
             }
+            nasal := false
+        } else if (ent.kind = "T") {
+            ; nasaliertes l/y/v (z.B. l + U+0303): Konsonant, Virama, Candrabindu (Candrabindu steht auf dem Konsonanten);
+            ; ein folgender Konsonant wird ohne Leerzeichen direkt angeschlossen (JoinWords)
+            if (pending) {
+                out .= VIRAMA
+            }
+            out .= ent.a VIRAMA Chr(0x0901)
+            pending := false
+            nasal := true
         } else {
             pending := false
+            nasal := false
             out .= ent.a
         }
     }
@@ -4893,6 +4943,8 @@ ConvertFromDeva(text, profName) {
     m := RevMaps[profName]
     out := ""
     pendA := false            ; letzter Konsonant: inhaerentes a noch nicht ausgegeben
+    prevX := false            ; vorheriges Zeichen war Virama
+    lastC := ""               ; zuletzt ausgegebener Konsonant
     i := 1
     n := StrLen(text)
     while (i <= n) {
@@ -4922,6 +4974,11 @@ ConvertFromDeva(text, profName) {
             kind := m[key].kind
             v := m[key].v
         }
+        if (key = Chr(0x0901) && prevX && lastC != "" && InStr("lyv", lastC)) {
+            out .= Chr(0x0303)       ; Virama + Candrabindu nach l/y/v = nasaliertes l/y/v
+            prevX := false
+            continue
+        }
         if (kind = "M") {
             out .= v
             pendA := false
@@ -4938,6 +4995,10 @@ ConvertFromDeva(text, profName) {
             if (kind = "C") {
                 pendA := true
             }
+        }
+        prevX := (kind = "X")
+        if (kind = "C") {
+            lastC := v
         }
     }
     if (pendA) {
@@ -5382,7 +5443,7 @@ LiveKeyIn(t) {
     }
     if (JoinWords && LiveChunks.Length = 0 && LiveSp && IsObject(LivePrev) && LivePrev.join) {
         mt := MatchToken(t, 1, DevaMaps[LiveProf()])
-        if (IsObject(mt) && (mt.ent.kind = "C" || mt.ent.kind = "V")) {
+        if (IsObject(mt) && (mt.ent.kind = "C" || (mt.ent.kind = "V" && SubStr(LivePrev.emitted, -1) == VIRAMA))) {
             LiveChunks := LivePrev.chunks.Clone()
             LiveChunks.Push(" ")
             LiveChunks.Push(t)
@@ -5411,7 +5472,7 @@ LiveSpaceKey(*) {
     Critical()
     Send("{Space}")
     if (LiveChunks.Length > 0) {
-        j := JoinWords && (SubStr(LiveEmitted, -1) == VIRAMA) && StrLen(LiveText()) < 200
+        j := JoinWords && (SubStr(LiveEmitted, -1) == VIRAMA || SubStr(LiveEmitted, -2) == VIRAMA Chr(0x0901)) && StrLen(LiveText()) < 200
         LivePrev := {chunks: LiveChunks, emitted: LiveEmitted, join: j}
         LiveChunks := []
         LiveEmitted := ""
