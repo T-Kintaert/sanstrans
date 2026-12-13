@@ -12,7 +12,7 @@ SansTrans hilft beim Tippen und Umwandeln von Sanskrit-Transliteration (IAST, IS
 - **Zeichenpalette** (`Strg+Alt+Umschalt+P`): kleines Fenster mit allen Zusatzzeichen zum Anklicken, auch für selten benutzte Zeichen ohne Kürzel.
 - **Export / Import:** Schemas, Zusatzkürzel und Einstellungen wählbar als eine `.json`-Datei sichern, auf ein anderes Gerät übertragen oder weitergeben.
 - **Umwandlung** (Fenster oder Tastenkürzel): IAST, ISO 15919, Harvard-Kyoto, ITRANS, Velthuis, SLP1, Schichtschreibweise ⇄ Devanāgarī.
-- **Live-Modus:** Devanāgarī direkt schreiben: Sie tippen die IAST-Umschrift auf der Tastatur, und Devanāgarī erscheint sofort (mit Ligaturen).
+- **Live-Modus:** Devanāgarī direkt schreiben: Sie tippen die IAST- oder ISO-15919-Umschrift auf der Tastatur, und Devanāgarī erscheint sofort (mit Ligaturen).
 - **Text bereinigen:** Unicode-Normalisierung, Apostrophe, Leerzeichen, Silbentrennung.
 - **Bonus (kein Sanskrit): Tibetisch.** Wylie ⇄ tibetische Schrift in den Stilen Uchen, Ume und Khyuyig (Schrift und Größe getrennt einstellbar).
 - Menüs und Fenster auf **Deutsch und Englisch**.
@@ -29,13 +29,13 @@ SansTrans hilft beim Tippen und Umwandeln von Sanskrit-Transliteration (IAST, IS
 Einstellungen, Schemas und Zusatzkürzel liegen als Textdateien im Ordner `%AppData%\SansTrans` (`%AppData%` steht für den Anwendungsdaten-Ordner des Benutzers; erreichbar über „Information…“ ▸ „Datenordner öffnen“ oder durch Eingabe von `%AppData%\SansTrans` in die Adresszeile des Explorers). Es werden keine Daten erfasst oder übertragen, und es wird keine Internetverbindung benötigt.
 
 ## Zitieren
-Thomas Kintaert: *SansTrans – Sanskrit transliteration tool for Windows* (Version 1.10.5, 2026). [Institut für Südasien-, Tibet- und Buddhismuskunde](https://stb.univie.ac.at/), Universität Wien. https://github.com/t-kintaert/sanstrans
+Thomas Kintaert: *SansTrans – Sanskrit transliteration tool for Windows* (Version 1.13.0, 2026). [Institut für Südasien-, Tibet- und Buddhismuskunde](https://stb.univie.ac.at/), Universität Wien. https://github.com/t-kintaert/sanstrans
 
 ## Lizenz
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de): Die App darf geteilt und verändert werden (Namensnennung, nicht-kommerziell, Weitergabe unter gleichen Bedingungen).
 
 ## Konzeption, Quellen
-- Konzeption: Thomas Kintaert, [Institut für Südasien-, Tibet- und Buddhismuskunde (ISTB)](https://stb.univie.ac.at/), Universität Wien. Erstellungszeitraum: Oktober 2026.
+- Konzeption: Thomas Kintaert, [Institut für Südasien-, Tibet- und Buddhismuskunde (ISTB)](https://stb.univie.ac.at/), Universität Wien. Erstellungszeitraum: Oktober–November 2026.
 - Entwickelt im dialogischen Prozess mit Künstlicher Intelligenz (Claude Sonnet 5.5); geschrieben in AutoHotkey v2.
 - Schichtschreibweise: entnommen dem [Sanskrit Writer](https://sri.auroville.org/projects/sanskrit-writer/) des Sanskrit Research Institute, Auroville.
 - Wylie: Extended Wylie Transliteration Scheme (EWTS) der Tibetan and Himalayan Library, nach Turrell Wylie.
@@ -56,7 +56,7 @@ SansTrans helps you type and convert Sanskrit transliteration (IAST, ISO 15919 a
 - **Character palette** (`Ctrl+Alt+Shift+P`): small window with all your extra characters to click, also for rarely used characters without a shortcut.
 - **Export / Import:** save schemes, extra shortcuts and settings (selectable) as one `.json` file to move to another device or share.
 - **Converter** (window or shortcuts): IAST, ISO 15919, Harvard-Kyoto, ITRANS, Velthuis, SLP1, layered notation ⇄ Devanāgarī.
-- **Live mode:** write Devanāgarī directly: you type the IAST transliteration on the keyboard and Devanāgarī appears at once (with conjuncts).
+- **Live mode:** write Devanāgarī directly: you type the IAST or ISO 15919 transliteration on the keyboard and Devanāgarī appears at once (with conjuncts).
 - **Clean up text:** Unicode normalisation, apostrophes, spaces, hyphenation.
 - **Bonus (not Sanskrit): Tibetan.** Wylie ⇄ Tibetan script in the styles Uchen, Ume and Khyuyig (font and size adjustable separately).
 - Menus and windows in **German and English**.
@@ -73,13 +73,13 @@ SansTrans helps you type and convert Sanskrit transliteration (IAST, ISO 15919 a
 Settings, schemes and extra shortcuts are plain text files in the folder `%AppData%\SansTrans` (`%AppData%` stands for the user’s application-data folder; open it via “About…” ▸ “Open data folder”, or type `%AppData%\SansTrans` into the address bar of File Explorer). No data is collected or transmitted, and no internet connection is needed.
 
 ## Citation
-Thomas Kintaert: *SansTrans – Sanskrit transliteration tool for Windows* (version 1.10.5, 2026). [Department of South Asian, Tibetan and Buddhist Studies](https://stb.univie.ac.at/en/), University of Vienna. https://github.com/t-kintaert/sanstrans
+Thomas Kintaert: *SansTrans – Sanskrit transliteration tool for Windows* (version 1.13.0, 2026). [Department of South Asian, Tibetan and Buddhist Studies](https://stb.univie.ac.at/en/), University of Vienna. https://github.com/t-kintaert/sanstrans
 
 ## Licence
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): may be shared and modified (attribution, non-commercial, share-alike).
 
 ## Concept, sources
-- Concept: Thomas Kintaert, [Department of South Asian, Tibetan and Buddhist Studies](https://stb.univie.ac.at/en/), University of Vienna. Created: October 2026.
+- Concept: Thomas Kintaert, [Department of South Asian, Tibetan and Buddhist Studies](https://stb.univie.ac.at/en/), University of Vienna. Created: October–November 2026.
 - Developed in dialogue with artificial intelligence (Claude Sonnet 5.5); written in AutoHotkey v2.
 - Layered notation: taken from the [Sanskrit Writer](https://sri.auroville.org/projects/sanskrit-writer/) of the Sanskrit Research Institute, Auroville.
 - Wylie: Extended Wylie Transliteration Scheme (EWTS) of the Tibetan and Himalayan Library, after Turrell Wylie.
